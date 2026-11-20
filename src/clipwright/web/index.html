@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clipwright Studio</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="Clipwright home">
+      <img src="/static/logo.svg" alt="" width="28" height="28">
+      <span>Clipwright</span>
+    </a>
+    <nav class="nav">
+      <a href="#/" data-nav="home">Studio</a>
+      <a href="#/projects" data-nav="projects">My clips</a>
+    </nav>
+    <div class="sys" id="sys" title="System status"><span class="dot"></span><span id="sysText">Checking…</span></div>
+  </header>
+
+  <main id="view" class="view"></main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <template id="tpl-home">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Free · Local · No account</p>
+        <h1>Your stream already has<br><span class="hl">the next viral clip.</span></h1>
+        <p class="lede">Paste a link or drop a video. Clipwright finds the moments worth posting, puts the facecam above the game, adds word-by-word captions and hands you 1080×1920 MP4s.</p>
+      </div>
+
+      <div class="card source-card">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="link" role="tab">Paste a link</button>
+          <button class="tab" data-tab="file" role="tab">Upload a video</button>
+        </div>
+
+        <div class="tab-body" data-body="link">
+          <form id="linkForm" class="link-row">
+            <input id="url" type="url" placeholder="https://www.youtube.com/watch?v=…  or a Twitch / Kick VOD" autocomplete="off" required>
+            <button class="btn ghost" type="button" id="checkBtn">Check link</button>
+          </form>
+          <div id="linkInfo" class="link-info hidden"></div>
+          <p class="hint">Works with public YouTube videos, Twitch VODs and clips, Kick VODs and <a href="https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md" target="_blank" rel="noopener">1,800+ other sites</a>.</p>
+        </div>
+
+        <div class="tab-body hidden" data-body="file">
+          <label class="drop" id="drop">
+            <input type="file" id="fileInput" accept="video/*,.mkv,.flv,.ts" hidden>
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <strong>Drop a video here</strong>
+            <span>or click to choose · MP4, MOV, MKV, WEBM</span>
+            <span id="fileName" class="file-name"></span>
+          </label>
+        </div>
+
+        <details class="options">
+          <summary>Options</summary>
+          <div class="grid-opts">
+            <label>Clips<input id="optCount" type="number" min="1" max="30" value="6"></label>
+            <label>Shortest (s)<input id="optMin" type="number" min="5" max="170" value="15"></label>
+            <label>Longest (s)<input id="optMax" type="number" min="10" max="180" value="60"></label>
+            <label>Speech model
+              <select id="optModel">
+                <option value="tiny">Tiny · fastest</option>
+                <option value="base" selected>Base · balanced</option>
+                <option value="small">Small · more accurate</option>
+                <option value="medium">Medium · slow</option>
+                <option value="large-v3">Large · best, slowest</option>
+              </select>
+            </label>
+            <label>Language
+              <select id="optLang">
+                <option value="">Detect</option>
+                <option value="en">English</option><option value="fr">French</option><option value="es">Spanish</option>
+                <option value="de">German</option><option value="pt">Portuguese</option><option value="it">Italian</option>
+                <option value="tr">Turkish</option><option value="ar">Arabic</option><option value="hi">Hindi</option>
+                <option value="ja">Japanese</option><option value="ko">Korean</option><option value="ru">Russian</option>
+              </select>
+            </label>
+            <label>Layout
+              <select id="optLayout">
+                <option value="auto" selected>Auto</option>
+                <option value="split">Facecam + game</option>
+                <option value="fill">Fill the screen</option>
+                <option value="fit">Whole frame</option>
+              </select>
+            </label>
+            <label>Only from<input id="optFrom" placeholder="0:00:00"></label>
+            <label>Only to<input id="optTo" placeholder="end"></label>
+          </div>
+          <p class="hint">For a 4-hour stream, set a range to analyse only the part you care about. It is much faster.</p>
+        </details>
+
+        <button id="startBtn" class="btn primary big" type="button">Find the moments</button>
+      </div>
+    </section>
+
+    <section class="features">
+      <article><span class="ico">🎙️</span><h3>The moments where you talk</h3><p>Reads what is said and listens to the audio: laughs, shouting, energy spikes, reactions. Each clip starts and ends on a full sentence.</p></article>
+      <article><span class="ico">🎥</span><h3>Facecam above the game</h3><p>Your camera is found automatically and placed on top, gameplay below. You confirm or move the frames — nothing is applied silently.</p></article>
+      <article><span class="ico">💬</span><h3>Captions that pop</h3><p>Word-by-word animated subtitles, a hook line for the first seconds, and a ready-to-paste caption that credits the creator.</p></article>
+    </section>
+
+    <section class="recent">
+      <div class="section-head"><h2>Recent projects</h2><a href="#/projects">See all</a></div>
+      <div id="recent" class="project-grid"></div>
+    </section>
+  </template>
+
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>
