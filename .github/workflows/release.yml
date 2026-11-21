@@ -20,7 +20,7 @@ jobs:
             name: windows
           - os: ubuntu-22.04 # older glibc = runs on more distros, incl. SteamOS
             name: linux
-          - os: macos-14 # Apple Silicon
+          - os: macos-latest # Apple Silicon
             name: macos
     runs-on: ${{ matrix.os }}
     defaults:
