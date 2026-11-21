@@ -1,7 +1,7 @@
 ; Windows installer for the standalone build.
 ;   iscc /DAppVersion=1.0.0 /DDistDir=..\..\dist\clipwright packaging\windows\clipwright.iss
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 #ifndef DistDir
   #define DistDir "..\..\dist\clipwright"

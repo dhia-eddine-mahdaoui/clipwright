@@ -44,6 +44,6 @@ if sys.platform == "darwin":
         name="Clipwright.app",
         icon=None,
         bundle_identifier="dev.clipwright.app",
-        info_plist={"CFBundleShortVersionString": "1.0.0", "LSMinimumSystemVersion": "12.0",
+        info_plist={"CFBundleShortVersionString": "1.0.1", "LSMinimumSystemVersion": "12.0",
                     "NSHighResolutionCapable": True},
     )
