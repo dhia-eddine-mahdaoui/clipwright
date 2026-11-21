@@ -332,6 +332,18 @@ def serve(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True) 
     import uvicorn
 
     url = f"http://{'127.0.0.1' if host in ('0.0.0.0', '') else host}:{port}/"
+    try:  # already running (e.g. launched twice from the Start Menu / app launcher): just show it
+        import json
+        import urllib.request
+
+        with urllib.request.urlopen(url + "api/health", timeout=1) as r:
+            if json.load(r).get("ok"):
+                print(f"Clipwright is already running at {url}")
+                if open_browser:
+                    webbrowser.open(url)
+                return
+    except Exception:
+        pass
     if open_browser:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     print(f"Clipwright {__version__} is running at {url}  (Ctrl+C to stop)")

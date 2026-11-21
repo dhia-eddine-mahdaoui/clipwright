@@ -101,6 +101,18 @@ def cmd_mcp(args) -> int:
     return 0
 
 
+def cmd_connect(args) -> int:
+    from . import connect
+
+    if args.list:
+        cmd = connect.server_command()
+        print(f"MCP command: {' '.join(cmd)}")
+        for app in connect.APPS:
+            print(f"  {app.key:<15} {app.label:<18} {'installed' if app.installed() else 'not found'}")
+        return 0
+    return connect.run(args.apps, remove=args.remove, dry_run=args.dry_run, quiet=args.quiet)
+
+
 def cmd_doctor(args) -> int:
     from . import ffmpeg
     from .config import data_dir
@@ -166,6 +178,15 @@ def main(argv: list[str] | None = None) -> int:
 
     mcp = sub.add_parser("mcp", help="run as an MCP server (stdio) for Claude Code, Codex, Cursor…")
     mcp.set_defaults(func=cmd_mcp)
+
+    con = sub.add_parser("connect", help="add Clipwright to Claude Desktop, Claude Code, Codex, Cursor, VS Code…")
+    con.add_argument("apps", nargs="*", help="claude-desktop, claude-code, codex, cursor, vscode, gemini, windsurf, "
+                                            "opencode, lmstudio (default: all installed)")
+    con.add_argument("--remove", action="store_true", help="remove Clipwright from those apps")
+    con.add_argument("--list", action="store_true", help="show which apps were found")
+    con.add_argument("--dry-run", action="store_true", help="show what would change")
+    con.add_argument("--quiet", action="store_true")
+    con.set_defaults(func=cmd_connect)
 
     doctor = sub.add_parser("doctor", help="check that everything Clipwright needs is installed")
     doctor.set_defaults(func=cmd_doctor)

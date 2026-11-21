@@ -14,7 +14,12 @@
   <img alt="MCP server" src="https://img.shields.io/badge/MCP-built%20in-8957e5?style=flat-square">
 </p>
 
-<p align="center"><img src="docs/studio.png" alt="Clipwright Studio: moments list next to the source video" width="860"></p>
+<p align="center"><img src="docs/studio.png" alt="Clipwright Studio: moments found in a GTA 6 stream, next to the source video" width="860"></p>
+
+<p align="center">
+  <img src="docs/home.png" alt="Clipwright home: paste a link or upload a video" width="425">
+  <img src="docs/layout.png" alt="Layout step: facecam on top, gameplay below, live 9:16 preview" width="425">
+</p>
 
 ## What it does
 
@@ -32,30 +37,44 @@
 
 ## Install
 
-You need Python 3.10 or newer (the Windows installer gets it for you with winget). ffmpeg is bundled.
+Download the file for your system from the [latest release](https://github.com/dhia-eddine-mahdaoui/clipwright/releases/latest). Nothing else to install: Python, ffmpeg and the speech engine are inside.
 
-**Windows**
+| System | File | |
+| --- | --- | --- |
+| **Windows 10/11** | `Clipwright-…-Windows-Setup.exe` | Run it. No admin rights needed. Adds Clipwright to the Start Menu, and can add the `clipwright` command and connect your AI apps (tick the boxes). |
+| **macOS** (Apple Silicon) | `Clipwright-…-macOS-arm64.zip` | Unzip, move **Clipwright** to Applications. First launch: right-click › **Open** (the app is not notarised yet). |
+| **Linux** | `Clipwright-…-x86_64.AppImage` | `chmod +x` and run it, or use the installer below to add it to your app menu. |
+| **Steam Deck** | same AppImage | See below. |
 
-```powershell
-gh repo clone dhia-eddine-mahdaoui/clipwright
-cd clipwright
-powershell -ExecutionPolicy Bypass -File .\install.ps1
-```
+<details>
+<summary><b>Steam Deck</b> (and any Linux desktop)</summary>
 
-This installs into `%LOCALAPPDATA%\Clipwright`, adds **Clipwright** to the Start Menu and `clipwright` to your PATH.
+1. Switch to **Desktop Mode** (Steam button › Power › Switch to Desktop).
+2. Open **Konsole** and run:
 
-**macOS / Linux**
+   ```bash
+   curl -fsSL https://github.com/dhia-eddine-mahdaoui/clipwright/releases/latest/download/install-appimage.sh | sh
+   ```
 
-```bash
-gh repo clone dhia-eddine-mahdaoui/clipwright
-cd clipwright && ./install.sh
-```
+   Already downloaded the AppImage? `sh install-appimage.sh ~/Downloads/Clipwright-*-x86_64.AppImage`.
+3. Clipwright is now in the app menu under **Multimedia**. To launch it from Gaming Mode: right-click it › **Add to Steam**.
 
-**With pipx** (any system, if you have access to the repository):
+The studio opens in your web browser. SteamOS has none by default: install Firefox or Chrome from **Discover** first. Your projects live in `~/.local/share/clipwright`. Remove everything with `sh install-appimage.sh --uninstall`.
+
+</details>
+
+<details>
+<summary>Install with Python instead (pipx, or from a clone)</summary>
+
+Needs Python 3.10+.
 
 ```bash
 pipx install git+https://github.com/dhia-eddine-mahdaoui/clipwright.git
 ```
+
+Or from a clone: `powershell -ExecutionPolicy Bypass -File .\install.ps1` on Windows, `./install.sh` on macOS / Linux.
+
+</details>
 
 Check everything is in place with `clipwright doctor`.
 
@@ -91,11 +110,33 @@ clipwright clip stream.mp4 --from 1:00:00 --to 2:30:00 --min 20 --max 45 --layou
 
 ## Use it with AI assistants (MCP)
 
-Clipwright is also an [MCP](https://modelcontextprotocol.io) server, so Claude Code, Codex, Gemini CLI, Cursor or OpenCode can make clips for you. No API key.
+Clipwright is also an [MCP](https://modelcontextprotocol.io) server, so your AI assistant can make clips for you. No API key.
+
+One command adds it to every supported app installed on your computer:
 
 ```bash
-claude mcp add clipwright -- clipwright mcp
+clipwright connect
 ```
+
+| App | | App | |
+| --- | --- | --- | --- |
+| Claude Desktop | ✓ | Cursor | ✓ |
+| Claude Code | ✓ | VS Code (Copilot) | ✓ |
+| Codex (CLI, IDE, app) | ✓ | Gemini CLI | ✓ |
+| Windsurf | ✓ | OpenCode, LM Studio | ✓ |
+
+It only touches apps that are installed, keeps your other settings, saves a `.bak` copy first, and is undone with `clipwright connect --remove`. Pick apps with `clipwright connect claude-desktop codex`, preview with `--dry-run`, see what was found with `--list`. Restart the app afterwards. The Windows installer can do this for you.
+
+<details>
+<summary>Any other MCP app</summary>
+
+Add a stdio server whose command is `clipwright` with the argument `mcp` (with the AppImage, the path to the `.AppImage` file). For example, in a `mcpServers` JSON config:
+
+```json
+{ "mcpServers": { "clipwright": { "command": "clipwright", "args": ["mcp"] } } }
+```
+
+</details>
 
 Then ask: *“Make 5 clips from this stream's funniest moments, between 1:00:00 and 2:00:00, with neon captions.”*
 
@@ -137,6 +178,8 @@ cd clipwright
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"   # Windows: .venv\Scripts\pip
 python -m pytest
 ```
+
+Standalone build and installers: `pip install pyinstaller && pyinstaller packaging/clipwright.spec`, then `iscc packaging/windows/clipwright.iss` for the Windows setup. Pushing a `v*` tag builds the Windows installer, the macOS app and the Linux AppImage on GitHub Actions and publishes them as a release.
 
 ## Security and privacy
 

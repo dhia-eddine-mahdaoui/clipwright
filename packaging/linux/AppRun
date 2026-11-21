@@ -1,0 +1,4 @@
+#!/bin/sh
+# AppImage entry point: with no arguments it opens the studio, otherwise it is the `clipwright` command.
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/usr/lib/clipwright/clipwright" "$@"

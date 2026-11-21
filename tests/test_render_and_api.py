@@ -86,3 +86,12 @@ def test_api_flow(video, tmp_path, monkeypatch):
     assert c.get(f"/api/projects/{p.id}/clips/..%2Fproject.json").status_code in (400, 404)
     assert any(x["id"] == p.id for x in c.get("/api/projects").json())
     assert c.delete(f"/api/projects/{p.id}").json()["ok"]
+
+    # Uploads are saved under a temp name; the project must keep the original file name as its title.
+    monkeypatch.setattr(project, "submit", lambda fn: fn())
+    with open(video, "rb") as fh:
+        up = c.post("/api/projects/upload", files={"file": ("My stream, part 2.mp4", fh, "video/mp4")},
+                    data={"options": json.dumps({"count": 1, "min_len": 3, "max_len": 10})}).json()
+    got = c.get(f"/api/projects/{up['id']}").json()
+    assert got["status"] == "ready", got.get("error")
+    assert got["title"] == "My stream, part 2"

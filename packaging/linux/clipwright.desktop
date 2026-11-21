@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Clipwright
+GenericName=Clip maker
+Comment=Turn long videos and streams into vertical Shorts, TikToks and Reels
+Exec=clipwright ui
+Icon=clipwright
+Terminal=true
+Categories=AudioVideo;Video;AudioVideoEditing;
+Keywords=clips;shorts;tiktok;reels;twitch;youtube;captions;

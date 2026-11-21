@@ -108,7 +108,9 @@ class Project:
             else:
                 path, meta = source.import_file(Path(src), self.dir, start, end)
             info = ffmpeg.probe(path)
-            self.update(source_file=path.name, info=info, title=meta.get("title"), uploader=meta.get("uploader"),
+            # Uploads arrive as a temp file: keep the title set from the original file name.
+            title = data.get("title") or meta.get("title")
+            self.update(source_file=path.name, info=info, title=title, uploader=meta.get("uploader"),
                         offset=meta.get("offset", 0.0), stage="audio", progress=0.32, message="Reading the audio…")
 
             wav = self.dir / "audio.wav"

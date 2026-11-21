@@ -1,14 +1,96 @@
 name: Release
 
+# Push a tag like v1.0.1 to build installers for every OS and publish a GitHub release.
+# Run it by hand (Actions > Release > Run workflow) to only build and download the files.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  bundle:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+          - os: ubuntu-22.04 # older glibc = runs on more distros, incl. SteamOS
+            name: linux
+          - os: macos-14 # Apple Silicon
+            name: macos
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: python -m pip install . pyinstaller
+      - name: Version
+        id: v
+        run: echo "version=$(python -c 'import clipwright; print(clipwright.__version__)')" >> "$GITHUB_OUTPUT"
+      - name: Standalone build
+        run: pyinstaller packaging/clipwright.spec --noconfirm --log-level WARN
+      - name: Smoke test
+        run: ./dist/clipwright/clipwright doctor
+
+      - name: Windows installer
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress | Out-Null
+            $env:Path += ";${env:ProgramFiles(x86)}\Inno Setup 6"
+          }
+          iscc /DAppVersion=${{ steps.v.outputs.version }} packaging\windows\clipwright.iss
+          Compress-Archive -Path dist\clipwright\* -DestinationPath "dist\Clipwright-${{ steps.v.outputs.version }}-Windows-portable.zip"
+          New-Item -ItemType Directory -Force out | Out-Null
+          Move-Item dist\Clipwright-*-Windows-*.* out\
+
+      - name: AppImage (Linux, Steam Deck)
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin file
+          V=${{ steps.v.outputs.version }}
+          A=AppDir
+          mkdir -p $A/usr/lib $A/usr/share/applications $A/usr/share/icons/hicolor/256x256/apps
+          cp -r dist/clipwright $A/usr/lib/clipwright
+          install -m 755 packaging/linux/AppRun $A/AppRun
+          cp packaging/linux/clipwright.desktop $A/clipwright.desktop
+          cp packaging/linux/clipwright.desktop $A/usr/share/applications/
+          rsvg-convert -w 256 -h 256 src/clipwright/web/logo.svg -o $A/clipwright.png
+          cp $A/clipwright.png $A/usr/share/icons/hicolor/256x256/apps/
+          ln -s clipwright.png $A/.DirIcon
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          mkdir -p out
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool $A out/Clipwright-$V-x86_64.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 out/Clipwright-$V-x86_64.AppImage doctor
+          tar -C dist -czf out/Clipwright-$V-Linux-x86_64.tar.gz clipwright
+          cp packaging/linux/install-appimage.sh out/
+
+      - name: macOS app
+        if: matrix.name == 'macos'
+        run: |
+          mkdir -p out
+          ditto -c -k --keepParent dist/Clipwright.app out/Clipwright-${{ steps.v.outputs.version }}-macOS-arm64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error
+
   release:
+    needs: bundle
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,9 +98,21 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install build && python -m build
+      - uses: actions/download-artifact@v4
+        with:
+          path: bundles
+          merge-multiple: true
       - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* install.ps1 install.sh \
+          gh release create "$GITHUB_REF_NAME" bundles/* dist/* install.ps1 install.sh \
             --title "Clipwright $GITHUB_REF_NAME" --generate-notes
+      - uses: actions/upload-artifact@v4
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        with:
+          name: all-downloads
+          path: |
+            bundles/*
+            dist/*
