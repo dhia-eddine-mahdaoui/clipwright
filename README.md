@@ -112,6 +112,9 @@ clipwright clip stream.mp4 --from 1:00:00 --to 2:30:00 --min 20 --max 45 --layou
 
 Clipwright is also an [MCP](https://modelcontextprotocol.io) server, so your AI assistant can make clips for you. No API key.
 
+<p align="center"><img src="docs/claude-demo.gif" alt="Claude Code calls start_project, wait_for_project and render_clips, then three captioned vertical clips appear in phones" width="860"><br>
+<sub>A real Claude Code session, sped up: three tool calls, three captioned clips. The stream is a made-up demo.</sub></p>
+
 One command adds it to every supported app installed on your computer:
 
 ```bash
