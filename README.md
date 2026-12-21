@@ -1,7 +1,9 @@
 <h1 align="center">
-  <img src="src/clipwright/web/logo.svg" width="72" alt=""><br>
+  <img src="https://raw.githubusercontent.com/dhia-eddine-mahdaoui/clipwright/main/src/clipwright/web/logo.svg" width="72" alt=""><br>
   Clipwright
 </h1>
+
+<!-- mcp-name: io.github.dhia-eddine-mahdaoui/clipwright -->
 
 <p align="center">
   Turn long videos and streams into vertical Shorts, TikToks and Reels. It finds the best moments, puts the facecam above the game, adds word-by-word captions and gives you 1080×1920 MP4s.<br>
@@ -14,11 +16,11 @@
   <img alt="MCP server" src="https://img.shields.io/badge/MCP-built%20in-8957e5?style=flat-square">
 </p>
 
-<p align="center"><img src="docs/studio.png" alt="Clipwright Studio: moments found in a GTA 6 stream, next to the source video" width="860"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/dhia-eddine-mahdaoui/clipwright/main/docs/studio.png" alt="Clipwright Studio: moments found in a GTA 6 stream, next to the source video" width="860"></p>
 
 <p align="center">
-  <img src="docs/home.png" alt="Clipwright home: paste a link or upload a video" width="425">
-  <img src="docs/layout.png" alt="Layout step: facecam on top, gameplay below, live 9:16 preview" width="425">
+  <img src="https://raw.githubusercontent.com/dhia-eddine-mahdaoui/clipwright/main/docs/home.png" alt="Clipwright home: paste a link or upload a video" width="425">
+  <img src="https://raw.githubusercontent.com/dhia-eddine-mahdaoui/clipwright/main/docs/layout.png" alt="Layout step: facecam on top, gameplay below, live 9:16 preview" width="425">
 </p>
 
 ## What it does
@@ -112,7 +114,7 @@ clipwright clip stream.mp4 --from 1:00:00 --to 2:30:00 --min 20 --max 45 --layou
 
 Clipwright is also an [MCP](https://modelcontextprotocol.io) server, so your AI assistant can make clips for you. No API key.
 
-<p align="center"><img src="docs/claude-demo.gif" alt="Claude Code calls start_project, wait_for_project and render_clips, then three captioned vertical clips appear in phones" width="860"><br>
+<p align="center"><img src="https://raw.githubusercontent.com/dhia-eddine-mahdaoui/clipwright/main/docs/claude-demo.gif" alt="Claude Code calls start_project, wait_for_project and render_clips, then three captioned vertical clips appear in phones" width="860"><br>
 <sub>A real Claude Code session, sped up: three tool calls, three captioned clips. The stream is a made-up demo.</sub></p>
 
 One command adds it to every supported app installed on your computer:

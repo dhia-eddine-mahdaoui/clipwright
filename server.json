@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.dhia-eddine-mahdaoui/clipwright",
+  "title": "Clipwright",
+  "description": "Turn long streams into vertical Shorts: auto moments, facecam layout, captions. Free and local.",
+  "repository": {
+    "url": "https://github.com/dhia-eddine-mahdaoui/clipwright",
+    "source": "github"
+  },
+  "version": "1.0.2",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "clipwright-studio",
+      "version": "1.0.2",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "mcp" }]
+    }
+  ]
+}

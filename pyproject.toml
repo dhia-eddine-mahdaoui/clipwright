@@ -3,7 +3,7 @@ requires = ["hatchling>=1.24"]
 build-backend = "hatchling.build"
 
 [project]
-name = "clipwright"
+name = "clipwright-studio"
 version = "1.0.2"
 description = "Turn long videos and streams into vertical Shorts, TikToks and Reels: auto moments, facecam layout, word-by-word captions. Free and local."
 readme = "README.md"
@@ -34,9 +34,16 @@ dev = ["pytest>=8", "httpx>=0.27"]
 
 [project.scripts]
 clipwright = "clipwright.cli:main"
+# Same command under the package's name, so `uvx clipwright-studio` (how MCP apps start PyPI servers) works.
+clipwright-studio = "clipwright.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/dhia-eddine-mahdaoui/clipwright"
+Repository = "https://github.com/dhia-eddine-mahdaoui/clipwright"
+Issues = "https://github.com/dhia-eddine-mahdaoui/clipwright/issues"
+
+[tool.hatch.build.targets.sdist]
+exclude = ["docs"]   # README screenshots and GIF: the README links them from GitHub
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/clipwright"]
