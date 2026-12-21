@@ -19,6 +19,23 @@ def video(tmp_path_factory):
     return out
 
 
+def test_import_range_from_webm(tmp_path):
+    """A time range cut from a WebM keeps its VP8/Vorbis streams, which MP4 cannot hold."""
+    from clipwright import source
+
+    webm = tmp_path / "talk.webm"
+    ffmpeg.run([
+        "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30:duration=6",
+        "-f", "lavfi", "-i", "sine=frequency=440:duration=6",
+        "-c:v", "libvpx", "-b:v", "500k", "-c:a", "libvorbis", "-shortest", str(webm),
+    ])
+    out, meta = source.import_file(webm, tmp_path / "project", start=1.0, end=4.0)
+    assert out.suffix == ".webm" and meta["offset"] == 1.0
+    info = ffmpeg.probe(out)
+    # Stream copy starts at the keyframe before the cut, so the piece can run a little long.
+    assert info["has_audio"] and 2.9 < info["duration"] < 5.0
+
+
 @pytest.mark.parametrize("mode", ["split", "fill", "fit"])
 def test_render_layouts(video, tmp_path, mode):
     info = ffmpeg.probe(video)

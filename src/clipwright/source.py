@@ -114,7 +114,10 @@ def import_file(path: Path, dest_dir: Path, start: float | None = None, end: flo
         if path.resolve() != out.resolve():
             shutil.copy2(path, out)
     else:
-        out = dest_dir / "source.mp4"
+        # Stream copy keeps the original codecs, so keep a container that can hold them: MP4 cannot
+        # hold WebM's VP8/VP9 and Vorbis/Opus, or many MKV codecs. Matroska holds anything else.
+        suffix = path.suffix.lower()
+        out = dest_dir / ("source.mp4" if suffix in {".mp4", ".m4v", ".mov"} else "source.webm" if suffix == ".webm" else "source.mkv")
         args = ["-ss", f"{start or 0:.3f}", "-i", str(path)]
         if end is not None:
             args += ["-t", f"{end - (start or 0):.3f}"]

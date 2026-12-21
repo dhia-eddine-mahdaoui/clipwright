@@ -174,7 +174,8 @@ def media(pid: str):
     path = p.source_path
     if not path or not path.exists():
         raise HTTPException(404, "No video yet")
-    return FileResponse(path, media_type="video/mp4")
+    kinds = {".webm": "video/webm", ".mkv": "video/x-matroska", ".mov": "video/quicktime"}
+    return FileResponse(path, media_type=kinds.get(path.suffix.lower(), "video/mp4"))
 
 
 @app.get("/api/projects/{pid}/frame")
