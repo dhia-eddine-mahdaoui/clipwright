@@ -12,9 +12,19 @@ try:  # mcp >= 2
 except ImportError:  # mcp 1.x
     from mcp.server.fastmcp import FastMCP as _Server
 
+from mcp.types import ToolAnnotations
+
 from . import captions, moments as moments_mod, project, source
 
 mcp = _Server("clipwright")
+
+
+def _hints(read_only: bool, destructive: bool, idempotent: bool, open_world: bool) -> ToolAnnotations:
+    return ToolAnnotations(readOnlyHint=read_only, destructiveHint=destructive,
+                           idempotentHint=idempotent, openWorldHint=open_world)
+
+
+LOCAL_READ = _hints(True, False, True, False)
 
 
 def _summary(d: dict) -> dict:
@@ -30,13 +40,13 @@ def _summary(d: dict) -> dict:
     }
 
 
-@mcp.tool()
+@mcp.tool(annotations=_hints(True, False, True, True))
 def check_link(url: str) -> dict:
     """Read a video link's title, channel and length without downloading it."""
     return source.check_link(url)
 
 
-@mcp.tool()
+@mcp.tool(annotations=_hints(False, False, False, True))
 def start_project(source_url_or_path: str, count: int = 5, min_len: float = 15, max_len: float = 60,
                   start: str | None = None, end: str | None = None, model: str = "base",
                   language: str | None = None, layout: str = "auto") -> dict:
@@ -52,13 +62,13 @@ def start_project(source_url_or_path: str, count: int = 5, min_len: float = 15, 
     return _summary(p.load())
 
 
-@mcp.tool()
+@mcp.tool(annotations=LOCAL_READ)
 def get_project(project_id: str) -> dict:
     """Status, moments (with scores and reasons), layout and rendered clips of a project."""
     return _summary(project.get(project_id).load())
 
 
-@mcp.tool()
+@mcp.tool(annotations=LOCAL_READ)
 def wait_for_project(project_id: str, timeout_seconds: int = 600) -> dict:
     """Block until the project's current job finishes (or the timeout passes), then return it."""
     p = project.get(project_id)
@@ -71,13 +81,13 @@ def wait_for_project(project_id: str, timeout_seconds: int = 600) -> dict:
     return _summary(p.load())
 
 
-@mcp.tool()
+@mcp.tool(annotations=LOCAL_READ)
 def list_projects() -> list[dict]:
     """All projects, newest first."""
     return project.list_projects()
 
 
-@mcp.tool()
+@mcp.tool(annotations=_hints(False, False, True, False))
 def edit_moment(project_id: str, moment_id: str, start: float | None = None, end: float | None = None,
                 title: str | None = None, hook: str | None = None, selected: bool | None = None) -> dict:
     """Change a moment's start/end (seconds), title, on-screen hook text (shown for the first 3 s) or whether it is
@@ -104,7 +114,7 @@ def edit_moment(project_id: str, moment_id: str, start: float | None = None, end
     raise ValueError(f"No moment {moment_id}")
 
 
-@mcp.tool()
+@mcp.tool(annotations=_hints(False, False, False, False))
 def add_moment(project_id: str, start: float, end: float, title: str = "My moment") -> dict:
     """Add a moment by hand, for example for gameplay without talking."""
     p = project.get(project_id)
@@ -116,7 +126,7 @@ def add_moment(project_id: str, start: float, end: float, title: str = "My momen
     return _summary(p.update(moments=d["moments"]))
 
 
-@mcp.tool()
+@mcp.tool(annotations=_hints(False, False, True, False))
 def set_layout(project_id: str, mode: str, cam: list[float] | None = None, game: list[float] | None = None,
                split: float = 0.4) -> dict:
     """Set the vertical layout. mode: "split" (facecam on top, game below), "fill" (crop to fill), "fit" (whole
@@ -135,7 +145,7 @@ def set_layout(project_id: str, mode: str, cam: list[float] | None = None, game:
     return _summary(p.update(layout=lay))
 
 
-@mcp.tool()
+@mcp.tool(annotations=_hints(False, False, True, False))
 def render_clips(project_id: str, moment_ids: list[str] | None = None, caption_style: str = "bold",
                  wait: bool = True) -> dict:
     """Render 1080x1920 MP4s with word-by-word captions. caption_style: bold, clean, neon, karaoke or none.
