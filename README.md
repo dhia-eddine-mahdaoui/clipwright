@@ -14,6 +14,7 @@
   <img alt="Windows | macOS | Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-ff5c4d?style=flat-square">
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776ab?style=flat-square">
   <img alt="MCP server" src="https://img.shields.io/badge/MCP-built%20in-8957e5?style=flat-square">
+  <a href="https://glama.ai/mcp/servers/dhia-eddine-mahdaoui/clipwright"><img alt="Clipwright on Glama" src="https://glama.ai/mcp/servers/dhia-eddine-mahdaoui/clipwright/badges/score.svg"></a>
 </p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/dhia-eddine-mahdaoui/clipwright/main/docs/studio.png" alt="Clipwright Studio: moments found in a GTA 6 stream, next to the source video" width="860"></p>
