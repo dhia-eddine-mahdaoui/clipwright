@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "clipwright-studio"
-version = "1.0.2"
+version = "1.0.3"
 description = "Turn long videos and streams into vertical Shorts, TikToks and Reels: auto moments, facecam layout, word-by-word captions. Free and local."
 readme = "README.md"
 license = "AGPL-3.0-only"

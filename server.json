@@ -7,12 +7,12 @@
     "url": "https://github.com/dhia-eddine-mahdaoui/clipwright",
     "source": "github"
   },
-  "version": "1.0.2",
+  "version": "1.0.3",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "clipwright-studio",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "transport": { "type": "stdio" },
       "packageArguments": [{ "type": "positional", "value": "mcp" }]
     }
