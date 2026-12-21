@@ -32,7 +32,7 @@ done
 
 case "$(uname -m)" in
   x86_64|amd64) ;;
-  *) echo "The AppImage is built for x86_64 (PC, Steam Deck). On $(uname -m) use: pipx install git+https://github.com/dhia-eddine-mahdaoui/clipwright.git"; exit 1 ;;
+  *) echo "The AppImage is built for x86_64 (PC, Steam Deck). On $(uname -m) use: pipx install clipwright-studio"; exit 1 ;;
 esac
 
 mkdir -p "$APPS" "$BIN" "$(dirname "$DESKTOP")" "$(dirname "$ICON")"

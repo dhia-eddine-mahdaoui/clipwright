@@ -66,15 +66,15 @@ The studio opens in your web browser. SteamOS has none by default: install Firef
 </details>
 
 <details>
-<summary>Install with Python instead (pipx, or from a clone)</summary>
+<summary>Install with Python instead (PyPI, or from a clone)</summary>
 
-Needs Python 3.10+.
+Needs Python 3.10+. On PyPI the package is called **clipwright-studio**; it installs the `clipwright` command.
 
 ```bash
-pipx install git+https://github.com/dhia-eddine-mahdaoui/clipwright.git
+pipx install clipwright-studio      # or: uv tool install clipwright-studio
 ```
 
-Or from a clone: `powershell -ExecutionPolicy Bypass -File .\install.ps1` on Windows, `./install.sh` on macOS / Linux.
+(`pip install clipwright` is a different project.) For the latest code: `pipx install git+https://github.com/dhia-eddine-mahdaoui/clipwright.git`. Or from a clone: `powershell -ExecutionPolicy Bypass -File .\install.ps1` on Windows, `./install.sh` on macOS / Linux.
 
 </details>
 
@@ -140,6 +140,16 @@ Add a stdio server whose command is `clipwright` with the argument `mcp` (with t
 ```json
 { "mcpServers": { "clipwright": { "command": "clipwright", "args": ["mcp"] } } }
 ```
+
+Nothing installed? With [uv](https://docs.astral.sh/uv/) the app can run it straight from PyPI:
+
+```json
+{ "mcpServers": { "clipwright": { "command": "uvx", "args": ["clipwright-studio", "mcp"] } } }
+```
+
+The first start installs the speech engine, OpenCV and ffmpeg (about 1.5 GB of disk), which can take longer than the app waits for. Run `uvx clipwright-studio doctor` once in a terminal first.
+
+Clipwright is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.dhia-eddine-mahdaoui/clipwright) as `io.github.dhia-eddine-mahdaoui/clipwright`.
 
 </details>
 
